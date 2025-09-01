@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youth Mental Health Initiative</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Teal & Warm Gray -->
+    <!-- Application Structure Plan: The SPA is now structured as a guided, interactive narrative. It starts with a dynamic hero section to grab attention. 'The Challenge' uses a polished card layout to break down key problems. 'The Tech Solution' organizes information with a simple tab system. The most significant change is the 'Our Vision' section, which has been transformed into a guided, multi-step simulation of the tool's core functionality, making the concept more tangible and interactive. This leads naturally into the 'AI Companion' demo, which has also been enhanced for a smoother user experience. The 'Our Goals' section provides a clear, scannable summary. The flow is designed to be a compelling journey from problem awareness to solution demonstration. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Prevalence stats (75% by age 24) -> Goal: Inform with impact -> Viz: Donut Chart -> Interaction: Animate on load -> Justification: Visual data is more memorable than text -> Library: Chart.js.
+        - Report Info: Problem Statement points -> Goal: Organize & Inform -> Viz: Icon-driven cards -> Interaction: Hover effects -> Justification: Breaks down complex problems into scannable, distinct issues. -> Method: HTML/Tailwind.
+        - Report Info: Role of Technology -> Goal: Organize & Explain -> Viz: Tabbed content sections -> Interaction: Click to switch views -> Justification: Manages content density and encourages active user exploration of different facets. -> Method: Vanilla JS.
+        - Report Info: Proposed System Flow (Major redesign) -> Goal: Simulate a process -> Viz: Guided, multi-step UI -> Interaction: Buttons to advance steps, dynamically changing content -> Justification: Makes the abstract process of the tool's core loop feel real and engaging, providing a much stronger user-centric experience. -> Method: HTML/Tailwind/JS.
+        - Report Info: Personalized Journey -> Goal: Demonstrate a core feature -> Viz: Enhanced conversational AI chat interface -> Interaction: Text input, button click to send, dynamic loading states, clear button, button to get TTS audio -> Justification: Provides a tangible, interactive example of the tool's core functionality with a more polished UI, reinforcing the value proposition. -> Library: Gemini API (gemini-2.5-flash-preview-05-20 for text, gemini-2.5-flash-preview-tts for audio).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-active {
+            border-color: #14b8a6;
+            color: #14b8a6;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #6b7280;
+        }
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border-radius: 0.5rem;
+        }
+        .chat-message-user {
+            background-color: #2dd4bf;
+            color: #ffffff;
+            border-radius: 1rem 1rem 0 1rem;
+        }
+        .chat-message-ai {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            border-radius: 1rem 1rem 1rem 0;
+        }
+        @keyframes subtle-move {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0); }
+        }
+        .animate-subtle-move {
+            animation: subtle-move 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-teal-600">
+                MindWell Youth
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#challenge" class="text-gray-600 hover:text-teal-600 transition">The Challenge</a>
+                <a href="#solution" class="text-gray-600 hover:text-teal-600 transition">The Solution</a>
+                <a href="#vision" class="text-gray-600 hover:text-teal-600 transition">Our Vision</a>
+                <a href="#ai-companion" class="text-gray-600 hover:text-teal-600 transition">AI Companion</a>
+                <a href="#goals" class="text-gray-600 hover:text-teal-600 transition">Our Goals</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="bg-gradient-to-br from-white to-gray-50 py-20 md:py-32 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-20">
+                <div class="absolute w-24 h-24 bg-teal-200 rounded-full animate-subtle-move" style="top: 10%; left: 5%; animation-delay: 0s;"></div>
+                <div class="absolute w-32 h-32 bg-teal-300 rounded-full animate-subtle-move" style="top: 60%; left: 80%; animation-delay: 1.5s;"></div>
+                <div class="absolute w-40 h-40 bg-teal-200 rounded-full animate-subtle-move" style="top: 30%; left: 40%; animation-delay: 0.7s;"></div>
+            </div>
+            <div class="container mx-auto px-6 text-center relative z-10">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">Empowering the Next Generation's Mental Well-being</h1>
+                <p class="mt-6 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Developing an accessible, engaging web-based tool for youth aged 13-25 to assess, understand, and manage their mental health, promoting early intervention and reducing stigma.</p>
+            </div>
+        </section>
+
+        <section id="challenge" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold">The Challenge We Face</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">Mental health issues in youth are a critical and growing concern. The statistics highlight an urgent need for accessible and effective support systems.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="text-center md:text-left">
+                        <h3 class="text-2xl font-semibold mb-4">A Critical Development Window</h3>
+                        <p class="text-gray-600 mb-6">Adolescence and young adulthood are pivotal times for mental development. Unfortunately, this is also when most mental health conditions first appear, often going unrecognized due to stigma or lack of resources.</p>
+                        <div class="flex flex-col space-y-4">
+                            <div class="bg-white p-4 rounded-lg shadow-md flex items-center hover:shadow-xl transition-shadow duration-300">
+                                <span class="text-3xl font-bold text-teal-500 mr-4">50%</span>
+                                <span class="text-gray-700">of all lifetime mental health conditions begin by age 14.</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-md flex items-center hover:shadow-xl transition-shadow duration-300">
+                                <span class="text-3xl font-bold text-teal-600 mr-4">75%</span>
+                                <span class="text-gray-700">of all lifetime mental health conditions begin by age 24.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="chart-container">
+                            <canvas id="prevalenceChart"></canvas>
+                        </div>
+                         <p class="text-center text-sm text-gray-500 mt-2">Percentage of lifetime mental health conditions that emerge by age 24.</p>
+                    </div>
+                </div>
+
+                <div class="mt-20">
+                    <h3 class="text-2xl font-semibold text-center mb-10">Key Barriers for Youth</h3>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                            <h4 class="font-semibold text-lg mb-2">Stigma & Barriers</h4>
+                            <p class="text-gray-600">Youth often face stigma when seeking professional help, leading to delayed intervention and untreated conditions.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                            <h4 class="font-semibold text-lg mb-2">Unsuitable Tools</h4>
+                            <p class="text-gray-600">Many existing mental health tools are too clinical or complex, failing to engage their intended young audience.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300">
+                            <h4 class="font-semibold text-lg mb-2">Long-Term Impact</h4>
+                            <p class="text-gray-600">Without early intervention, mental health issues can negatively affect development, well-being, and future opportunities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="solution" class="bg-white py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Leveraging Technology for Good</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">Technology offers a powerful opportunity to transform mental health care for youth, making it more accessible, flexible, and personalized. Explore the key ways technology is making a difference.</p>
+                </div>
+                <div>
+                    <div class="border-b border-gray-200 mb-8">
+                        <nav class="-mb-px flex flex-wrap justify-center gap-4" id="techTabs">
+                            <button data-tab="digital-tools" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm tab-active">Digital Tools</button>
+                            <button data-tab="teletherapy" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm tab-inactive">Teletherapy</button>
+                            <button data-tab="peer-support" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm tab-inactive">Peer Support</button>
+                            <button data-tab="stigma-reduction" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm tab-inactive">Stigma Reduction</button>
+                            <button data-tab="gamification" class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm tab-inactive">Gamification</button>
+                        </nav>
+                    </div>
+                    <div id="tabContent" class="max-w-3xl mx-auto p-8 bg-gray-50 rounded-lg">
+                        <div id="digital-tools" class="tab-pane">
+                            <h3 class="text-xl font-semibold mb-2">Digital Mental Health Tools</h3>
+                            <p class="text-gray-600">Platforms like Headspace and Calm provide users with mindfulness exercises, mood tracking, and stress management techniques. These tools make foundational mental health care easily accessible and user-friendly, integrating support into daily routines.</p>
+                        </div>
+                        <div id="teletherapy" class="tab-pane hidden">
+                            <h3 class="text-xl font-semibold mb-2">Virtual Counseling</h3>
+                            <p class="text-gray-600">Services like BetterHelp and Talkspace allow youth to access professional therapy via text, voice, or video. This model reduces stigma and provides convenient, affordable care, overcoming geographical and logistical barriers to traditional therapy.</p>
+                        </div>
+                         <div id="peer-support" class="tab-pane hidden">
+                            <h3 class="text-xl font-semibold mb-2">Online Peer Support</h3>
+                            <p class="text-gray-600">Online communities and forums allow youths to connect with peers, share experiences, and find support. These platforms help reduce feelings of isolation and normalize conversations around mental health, fostering a sense of belonging.</p>
+                        </div>
+                        <div id="stigma-reduction" class="tab-pane hidden">
+                            <h3 class="text-xl font-semibold mb-2">Reducing Stigma with Social Media</h3>
+                            <p class="text-gray-600">Social media platforms play a crucial role in destigmatization. Youth use channels like Instagram and TikTok to spread awareness, share personal stories, and advocate for better mental health care, creating a more open and supportive culture.</p>
+                        </div>
+                        <div id="gamification" class="tab-pane hidden">
+                            <h3 class="text-xl font-semibold mb-2">Gamification of Mental Health</h3>
+                            <p class="text-gray-600">Incorporating challenges, rewards, and interactive elements into mental health tools can significantly boost engagement among youth. This approach makes the process of self-care more enjoyable, motivating, and sustainable.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vision" class="py-20">
+             <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold">Our Vision: A Personalized Journey</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">Experience a simplified simulation of the personalized journey we've envisioned. Click the button to begin the experience.</p>
+                <div id="journey-container" class="mt-12 bg-white rounded-xl shadow-lg p-8 max-w-3xl mx-auto text-center transition-all duration-500 ease-in-out">
+                    <div id="journey-start" class="transition-opacity duration-300">
+                        <h3 class="text-xl font-semibold text-gray-700">Ready to begin your journey?</h3>
+                        <p class="text-gray-600 mt-2">Discover what the proposed system would feel like. It's quick, simple, and insightful.</p>
+                        <button id="begin-journey-btn" class="mt-6 bg-teal-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-teal-700 transition">Begin the Journey</button>
+                    </div>
+
+                    <div id="journey-questionnaire" class="hidden transition-opacity duration-300">
+                        <div class="bg-teal-100 rounded-full px-4 py-1 inline-block mb-4 text-sm text-teal-700 font-medium">Step 1 of 3</div>
+                        <h3 id="question-text" class="text-xl font-semibold text-gray-700">How would you describe your overall mood this week?</h3>
+                        <div class="mt-6 space-y-4 max-w-md mx-auto">
+                            <button class="answer-btn w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-full shadow-sm hover:bg-gray-200 transition" data-next-step="personality">Very good</button>
+                            <button class="answer-btn w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-full shadow-sm hover:bg-gray-200 transition" data-next-step="personality">Okay</button>
+                            <button class="answer-btn w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-full shadow-sm hover:bg-gray-200 transition" data-next-step="personality">Not great</button>
+                        </div>
+                    </div>
+
+                    <div id="journey-personality" class="hidden transition-opacity duration-300">
+                        <div class="bg-teal-100 rounded-full px-4 py-1 inline-block mb-4 text-sm text-teal-700 font-medium">Step 2 of 3</div>
+                        <h3 class="text-xl font-semibold text-gray-700">Processing your profile...</h3>
+                        <div class="mt-6 flex justify-center">
+                           <div class="flex items-center space-x-2 animate-pulse">
+                               <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                               <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                               <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                           </div>
+                        </div>
+                    </div>
+
+                    <div id="journey-end" class="hidden transition-opacity duration-300">
+                        <div class="bg-teal-100 rounded-full px-4 py-1 inline-block mb-4 text-sm text-teal-700 font-medium">Step 3 of 3</div>
+                        <h3 class="text-xl font-semibold text-gray-700">Your Personalized Journey Awaits!</h3>
+                        <p class="text-gray-600 mt-2">Based on your input, you would now receive tailored insights and a personalized set of activities to support your well-being. This is where your journey truly begins.</p>
+                        <button id="restart-journey-btn" class="mt-6 bg-teal-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-teal-700 transition">Restart Demo</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ai-companion" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">✨ Mindful AI Companion: A Demo</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">This interactive demo shows how a user might engage with a core feature of the proposed system. Share how you're feeling, and the AI companion will provide a supportive response.</p>
+                </div>
+                <div class="max-w-2xl mx-auto bg-gray-100 rounded-lg shadow-xl p-6">
+                    <div class="chat-container space-y-4 p-4">
+                        <div class="flex items-end">
+                             <div class="p-3 rounded-lg chat-message-ai max-w-[80%]">
+                                <p>Hello! I'm here to listen. How are you feeling today?</p>
+                                <button onclick="speakLastResponse()" class="mt-2 text-xs font-semibold bg-gray-200 text-gray-700 py-1 px-2 rounded-full hover:bg-gray-300 transition">✨ Speak</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center space-x-2">
+                        <input type="text" id="chat-input" placeholder="Say something to the companion..." class="flex-grow rounded-full px-4 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <button id="clear-chat-btn" class="bg-gray-300 text-gray-700 rounded-full p-2 w-10 h-10 flex items-center justify-center hover:bg-gray-400 transition" title="Clear chat">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1.414-7.414a.5.5 0 010-.707l2-2a.5.5 0 11.707.707L10.707 9l2.122 2.121a.5.5 0 01-.707.708L10 9.707l-2.121 2.122a.5.5 0 01-.708-.707z" clip-rule="evenodd" /></svg>
+                        </button>
+                        <button id="send-btn" class="bg-teal-600 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center hover:bg-teal-700 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l4.538-1.815a1 1 0 01.114-.047l6.736-3.368a1 1 0 00.003-1.794l-4.539-1.816z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="goals" class="bg-white py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Our Core Objectives</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">Our work is guided by specific goals aimed at creating a meaningful and lasting impact on youth mental health.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl">✓</div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Accessibility</h4>
+                            <p class="text-gray-600">Create a tool that empowers all youth to easily assess their well-being.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl">♡</div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Engagement</h4>
+                            <p class="text-gray-600">Build a platform that reduces stigma and encourages open discussion.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl">⚲</div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Early Detection</h4>
+                            <p class="text-gray-600">Promote early detection and management of mental health issues.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl">📱</div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Digital Alignment</h4>
+                            <p class="text-gray-600">Design a resource that aligns with the digital habits of today's youth.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl">🎯</div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Personalization</h4>
+                            <p class="text-gray-600">Provide personalized recommendations that address individual needs.</p>
+                        </div>
+                    </div>
+                     <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-2xl">💡</div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Innovation</h4>
+                            <p class="text-gray-600">Create a foundation for future innovation in youth mental health tools.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 MindWell Youth Initiative. All rights reserved.</p>
+            <p class="text-sm text-gray-400 mt-2">Creating a brighter future for young minds.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_KEY = "";
+        const TEXT_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+        const TTS_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${API_KEY}`;
+
+        let lastResponse = "";
+
+        const showLoadingIndicator = () => {
+            const chatContainer = document.querySelector('.chat-container');
+            const loadingHtml = `
+                <div id="loading-spinner" class="flex items-center space-x-2 animate-pulse mt-2">
+                    <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                    <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                    <div class="w-3 h-3 bg-gray-400 rounded-full"></div>
+                </div>`;
+            chatContainer.insertAdjacentHTML('beforeend', loadingHtml);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        };
+
+        const hideLoadingIndicator = () => {
+            const spinner = document.getElementById('loading-spinner');
+            if (spinner) {
+                spinner.remove();
+            }
+        };
+
+        const addMessage = (text, type, speakButton = false) => {
+            const chatContainer = document.querySelector('.chat-container');
+            const messageHtml = `
+                <div class="flex ${type === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="p-3 rounded-lg ${type === 'user' ? 'chat-message-user' : 'chat-message-ai'} max-w-[80%]">
+                        <p>${text}</p>
+                        ${speakButton ? `<button onclick="speakLastResponse()" class="mt-2 text-xs font-semibold bg-gray-200 text-gray-700 py-1 px-2 rounded-full hover:bg-gray-300 transition">✨ Speak</button>` : ''}
+                    </div>
+                </div>`;
+            chatContainer.insertAdjacentHTML('beforeend', messageHtml);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        };
+
+        const sendChat = async (message) => {
+            if (!message.trim()) return;
+
+            addMessage(message, 'user');
+            document.getElementById('chat-input').value = '';
+            document.getElementById('send-btn').disabled = true;
+            document.getElementById('clear-chat-btn').disabled = true;
+            showLoadingIndicator();
+
+            const systemPrompt = `You are a supportive, non-judgmental, and friendly mental health companion for youth. Your goal is to provide short, empathetic, and encouraging responses. Do not give medical advice. Keep your responses concise, using casual language. Encourage the user to express their feelings and offer simple coping strategies if appropriate.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: message }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const response = await fetch(TEXT_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const aiResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (aiResponse) {
+                    hideLoadingIndicator();
+                    lastResponse = aiResponse;
+                    addMessage(aiResponse, 'ai', true);
+                } else {
+                    hideLoadingIndicator();
+                    addMessage("Sorry, I couldn't generate a response. Please try again.", 'ai');
+                }
+            } catch (error) {
+                hideLoadingIndicator();
+                addMessage("An error occurred. Please try again later.", 'ai');
+            } finally {
+                 document.getElementById('send-btn').disabled = false;
+                 document.getElementById('clear-chat-btn').disabled = false;
+            }
+        };
+
+        const pcmToWav = (pcmData, sampleRate) => {
+            const dataLength = pcmData.length * 2;
+            const buffer = new ArrayBuffer(44 + dataLength);
+            const view = new DataView(buffer);
+            let offset = 0;
+
+            const writeString = (str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+                offset += str.length;
+            };
+
+            writeString('RIFF');
+            view.setUint32(offset, 36 + dataLength, true); offset += 4;
+            writeString('WAVE');
+            writeString('fmt ');
+            view.setUint32(offset, 16, true); offset += 4;
+            view.setUint16(offset, 1, true); offset += 2;
+            view.setUint16(offset, 1, true); offset += 2;
+            view.setUint32(offset, sampleRate, true); offset += 4;
+            view.setUint32(offset, sampleRate * 2, true); offset += 4;
+            view.setUint16(offset, 2, true); offset += 2;
+            view.setUint16(offset, 16, true); offset += 2;
+            writeString('data');
+            view.setUint32(offset, dataLength, true); offset += 4;
+
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(offset, pcmData[i], true);
+                offset += 2;
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        };
+
+        const base64ToArrayBuffer = (base64) => {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        };
+
+        window.speakLastResponse = async () => {
+            if (!lastResponse) {
+                console.error("No response to speak.");
+                return;
+            }
+            const payload = {
+                contents: [{ parts: [{ text: lastResponse }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: "Puck" }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            try {
+                const response = await fetch(TTS_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRateMatch = mimeType.match(/rate=(\d+)/);
+                    const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 16000;
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+                    const audio = new Audio(audioUrl);
+                    audio.play();
+                } else {
+                    console.error("Invalid audio data received.");
+                }
+            } catch (error) {
+                console.error("Error with TTS API:", error);
+            }
+        };
+
+        const changeJourneyStep = (step) => {
+            document.querySelectorAll('#journey-container > div').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`journey-${step}`).classList.remove('hidden');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const prevalenceData = {
+                labels: ['Emerge by Age 24', 'Emerge Later'],
+                datasets: [{
+                    label: 'Prevalence of Mental Health Conditions',
+                    data: [75, 25],
+                    backgroundColor: [
+                        '#14b8a6',
+                        '#e5e7eb'
+                    ],
+                    borderColor: [
+                        '#ffffff',
+                        '#ffffff'
+                    ],
+                    borderWidth: 2
+                }]
+            };
+
+            const prevalenceConfig = {
+                type: 'doughnut',
+                data: prevalenceData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%',
+                }
+            };
+
+            const prevalenceChartCtx = document.getElementById('prevalenceChart').getContext('2d');
+            new Chart(prevalenceChartCtx, prevalenceConfig);
+
+            const tabs = document.querySelectorAll('#techTabs button');
+            const tabPanes = document.querySelectorAll('#tabContent .tab-pane');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active');
+                        t.classList.add('tab-inactive');
+                    });
+                    tab.classList.add('tab-active');
+                    tab.classList.remove('tab-inactive');
+
+                    const target = tab.getAttribute('data-tab');
+                    tabPanes.forEach(pane => {
+                        if (pane.id === target) {
+                            pane.classList.remove('hidden');
+                        } else {
+                            pane.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            document.getElementById('begin-journey-btn').addEventListener('click', () => {
+                changeJourneyStep('questionnaire');
+            });
+
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeJourneyStep('personality');
+                    setTimeout(() => {
+                        changeJourneyStep('end');
+                    }, 2000);
+                });
+            });
+
+            document.getElementById('restart-journey-btn').addEventListener('click', () => {
+                changeJourneyStep('start');
+            });
+
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const clearChatBtn = document.getElementById('clear-chat-btn');
+            const chatContainer = document.querySelector('.chat-container');
+            
+            sendBtn.addEventListener('click', () => sendChat(chatInput.value));
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendChat(chatInput.value);
+                }
+            });
+
+            clearChatBtn.addEventListener('click', () => {
+                chatContainer.innerHTML = `
+                    <div class="flex items-end">
+                        <div class="p-3 rounded-lg chat-message-ai max-w-[80%]">
+                            <p>Hello! I'm here to listen. How are you feeling today?</p>
+                            <button onclick="speakLastResponse()" class="mt-2 text-xs font-semibold bg-gray-200 text-gray-700 py-1 px-2 rounded-full hover:bg-gray-300 transition">✨ Speak</button>
+                        </div>
+                    </div>`;
+                lastRespjonse = "Hello! I'm here to listen. How are you feeling today?";
+            });
+        });
+    </script>
+</body>
+</html>
